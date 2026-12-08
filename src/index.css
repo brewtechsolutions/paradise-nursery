@@ -1,0 +1,51 @@
+:root {
+  --green-900: #12351f;
+  --green-700: #1f5c34;
+  --green-500: #2e8b47;
+  --green-300: #86c79a;
+  --cream: #f6f3ea;
+  --sand: #e7dfcd;
+  --ink: #23301f;
+  --white: #ffffff;
+  --danger: #b3402f;
+  --shadow: 0 12px 28px rgba(18, 53, 31, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Helvetica Neue', Helvetica, Arial, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background-color: var(--cream);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--green-700);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}

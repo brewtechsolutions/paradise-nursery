@@ -1,146 +1,137 @@
 import { useDispatch, useSelector } from 'react-redux';
 import {
   removeItem,
-  selectCartItems,
-  selectCartTotal,
   updateQuantity,
+  selectCartItems,
 } from '../features/cart/CartSlice.jsx';
 
-const formatPrice = (price) => `$${price.toFixed(2)}`;
-
-export default function CartItem() {
+const CartItem = ({ onContinueShopping }) => {
   const dispatch = useDispatch();
-  const items = useSelector(selectCartItems);
-  const total = useSelector(selectCartTotal);
+  const cartItems = useSelector(selectCartItems);
 
-  const handleQuantityChange = (id, quantity) => {
-    dispatch(updateQuantity({ id, quantity }));
+  // Adds one more of the same plant.
+  const handleIncrement = (item) => {
+    dispatch(updateQuantity({ name: item.name, quantity: item.quantity + 1 }));
   };
 
-  const handleRemove = (id) => {
-    dispatch(removeItem(id));
+  // Removes one plant; the last one is taken out of the cart completely.
+  const handleDecrement = (item) => {
+    if (item.quantity > 1) {
+      dispatch(updateQuantity({ name: item.name, quantity: item.quantity - 1 }));
+    } else {
+      dispatch(removeItem(item.name));
+    }
   };
 
-  if (items.length === 0) {
-    return (
-      <section className="page cart-page">
-        <h1 className="page-title">Shopping Cart</h1>
-        <div className="cart-empty">
-          <p className="cart-empty-icon" aria-hidden="true">
-            🪴
-          </p>
-          <h2>Your cart is empty</h2>
-          <p>
-            Nothing here yet. Browse the greenhouse and add a plant to get
-            started.
-          </p>
-          <a className="btn btn-primary" href="#/products">
-            Continue Shopping
-          </a>
-        </div>
-      </section>
+  // Deletes the whole line from the cart.
+  const handleRemove = (item) => {
+    dispatch(removeItem(item.name));
+  };
+
+  const handleCheckoutShopping = (e) => {
+    alert('Functionality to be added for future reference');
+  };
+
+  const handleContinueShopping = (e) => {
+    onContinueShopping(e);
+  };
+
+  // Price of a single line in the cart.
+  const calculateTotalCost = (item) => {
+    return `$${(item.quantity * item.cost).toFixed(2)}`;
+  };
+
+  // Price of everything in the cart.
+  const calculateTotalAmount = () => {
+    const totalAmount = cartItems.reduce(
+      (total, item) => total + item.quantity * item.cost,
+      0
     );
-  }
+    return `$${totalAmount.toFixed(2)}`;
+  };
 
   return (
-    <section className="page cart-page">
-      <h1 className="page-title">Shopping Cart</h1>
+    <div className="cart-container">
+      <h2 className="cart-title">Shopping Cart</h2>
 
-      <div className="cart-layout">
-        <ul className="cart-items">
-          {items.map((item) => (
-            <li className="cart-item" key={item.id}>
+      {cartItems.length === 0 ? (
+        <p className="cart-empty">
+          Your cart is empty. Head back to the plants and pick a favourite.
+        </p>
+      ) : (
+        <div className="cart-items">
+          {cartItems.map((item) => (
+            <div className="cart-item" key={item.name}>
               <img
                 src={item.image}
                 alt={item.name}
                 className="cart-item-image"
-                width="120"
-                height="120"
               />
 
               <div className="cart-item-details">
-                <h2 className="cart-item-name">{item.name}</h2>
-                <p className="cart-item-category">{item.category}</p>
-                <p className="cart-item-price">{formatPrice(item.price)} each</p>
+                <h3 className="cart-item-name">{item.name}</h3>
+                <p className="cart-item-cost">${item.cost}</p>
+                <p className="cart-item-total">
+                  {`Total: ${calculateTotalCost(item)}`}
+                </p>
               </div>
 
               <div className="cart-item-quantity">
-                <label htmlFor={`qty-${item.id}`}>Quantity</label>
-                <div className="quantity-control">
-                  <button
-                    type="button"
-                    className="quantity-btn"
-                    onClick={() =>
-                      handleQuantityChange(item.id, item.quantity - 1)
-                    }
-                    aria-label={`Decrease quantity of ${item.name}`}
-                  >
-                    &minus;
-                  </button>
-                  <input
-                    id={`qty-${item.id}`}
-                    type="number"
-                    min="0"
-                    value={item.quantity}
-                    onChange={(event) =>
-                      handleQuantityChange(item.id, Number(event.target.value))
-                    }
-                  />
-                  <button
-                    type="button"
-                    className="quantity-btn"
-                    onClick={() =>
-                      handleQuantityChange(item.id, item.quantity + 1)
-                    }
-                    aria-label={`Increase quantity of ${item.name}`}
-                  >
-                    +
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="cart-item-decrement"
+                  onClick={() => handleDecrement(item)}
+                  aria-label={`Remove one ${item.name}`}
+                >
+                  -
+                </button>
+                <span className="cart-item-quantity-value">{item.quantity}</span>
+                <button
+                  type="button"
+                  className="cart-item-increment"
+                  onClick={() => handleIncrement(item)}
+                  aria-label={`Add one more ${item.name}`}
+                >
+                  +
+                </button>
               </div>
-
-              <p className="cart-item-subtotal">
-                {formatPrice(item.price * item.quantity)}
-              </p>
 
               <button
                 type="button"
-                className="btn btn-danger remove-item"
-                onClick={() => handleRemove(item.id)}
-                aria-label={`Remove ${item.name} from cart`}
+                className="cart-item-delete"
+                onClick={() => handleRemove(item)}
               >
-                Remove
+                Delete
               </button>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
+      )}
 
-        <aside className="cart-summary">
-          <h2>Order Summary</h2>
-          <p className="cart-summary-row">
-            <span>Items</span>
-            <span>{items.length}</span>
-          </p>
-          <p className="cart-summary-row">
-            <span>Subtotal</span>
-            <span>{formatPrice(total)}</span>
-          </p>
-          <p className="cart-summary-row">
-            <span>Delivery</span>
-            <span>Free</span>
-          </p>
-          <p className="cart-total">
-            <span>Total</span>
-            <span>{formatPrice(total)}</span>
-          </p>
-          <button type="button" className="btn btn-primary checkout-btn">
+      <div className="cart-summary">
+        <p className="cart-total-amount">
+          {`Total Cart Amount: ${calculateTotalAmount()}`}
+        </p>
+
+        <div className="cart-actions">
+          <button
+            type="button"
+            className="get-started-button1"
+            onClick={handleCheckoutShopping}
+          >
             Checkout
           </button>
-          <a className="cart-continue" href="#/products">
-            Continue shopping
-          </a>
-        </aside>
+          <button
+            type="button"
+            className="get-started-button"
+            onClick={handleContinueShopping}
+          >
+            Continue Shopping
+          </button>
+        </div>
       </div>
-    </section>
+    </div>
   );
-}
+};
+
+export default CartItem;

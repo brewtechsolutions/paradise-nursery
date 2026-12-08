@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
-import { HashRouter } from 'react-router-dom';
+import { HashRouter, Route, Routes } from 'react-router-dom';
 import App from './App.jsx';
 import store from './store.js';
 import './index.css';
@@ -12,7 +12,9 @@ root.render(
   <React.StrictMode>
     <Provider store={store}>
       <HashRouter>
-        <App />
+        <Routes>
+          <Route path="*" element={<App />} />
+        </Routes>
       </HashRouter>
     </Provider>
   </React.StrictMode>

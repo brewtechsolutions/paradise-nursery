@@ -1,136 +1,225 @@
-import { useDispatch } from 'react-redux';
+import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import CartItem from './CartItem.jsx';
 import { addItem } from '../features/cart/CartSlice.jsx';
 
-export const products = [
+// The catalogue is grouped into categories; every plant carries the three
+// fields the shop needs: a name, a picture and a price.
+export const plantsArray = [
   {
-    id: 1,
-    name: 'Monstera Deliciosa',
-    price: 45.0,
-    category: 'Tropical',
-    image: '/images/monstera.jpg',
-    description: 'A statement plant with iconic split leaves.',
+    category: 'Succulents',
+    plants: [
+      {
+        name: 'Aloe Vera',
+        image: '/images/aloe-vera.jpg',
+        cost: 22.75,
+      },
+      {
+        name: 'Jade Plant',
+        image: '/images/jade-plant.jpg',
+        cost: 19.99,
+      },
+      {
+        name: 'Snake Plant',
+        image: '/images/snake-plant.jpg',
+        cost: 28.5,
+      },
+      {
+        name: 'Echeveria',
+        image: '/images/echeveria.jpg',
+        cost: 14.25,
+      },
+      {
+        name: 'Haworthia',
+        image: '/images/haworthia.jpg',
+        cost: 12.0,
+      },
+      {
+        name: 'Sedum',
+        image: '/images/sedum.jpg',
+        cost: 11.5,
+      },
+    ],
   },
   {
-    id: 2,
-    name: 'Snake Plant',
-    price: 28.5,
-    category: 'Succulent',
-    image: '/images/snake-plant.jpg',
-    description: 'Near-indestructible and perfect for dark corners.',
+    category: 'Tropical Foliage',
+    plants: [
+      {
+        name: 'Monstera Deliciosa',
+        image: '/images/monstera.jpg',
+        cost: 45.0,
+      },
+      {
+        name: 'Fiddle Leaf Fig',
+        image: '/images/fiddle-leaf-fig.jpg',
+        cost: 62.0,
+      },
+      {
+        name: 'Bird of Paradise',
+        image: '/images/bird-of-paradise.jpg',
+        cost: 78.25,
+      },
+      {
+        name: 'Rubber Plant',
+        image: '/images/rubber-plant.jpg',
+        cost: 39.99,
+      },
+      {
+        name: 'Banana Plant',
+        image: '/images/banana-plant.jpg',
+        cost: 54.5,
+      },
+      {
+        name: 'Boston Fern',
+        image: '/images/boston-fern.jpg',
+        cost: 26.4,
+      },
+    ],
   },
   {
-    id: 3,
-    name: 'Fiddle Leaf Fig',
-    price: 62.0,
-    category: 'Tropical',
-    image: '/images/fiddle-leaf-fig.jpg',
-    description: 'Broad, violin-shaped leaves on a tall stem.',
-  },
-  {
-    id: 4,
-    name: 'Peace Lily',
-    price: 34.0,
-    category: 'Flowering',
-    image: '/images/peace-lily.jpg',
-    description: 'Glossy foliage with elegant white blooms.',
-  },
-  {
-    id: 5,
-    name: 'Aloe Vera',
-    price: 22.75,
-    category: 'Succulent',
-    image: '/images/aloe-vera.jpg',
-    description: 'A soothing succulent that stores water in its leaves.',
-  },
-  {
-    id: 6,
-    name: 'Bird of Paradise',
-    price: 78.25,
-    category: 'Tropical',
-    image: '/images/bird-of-paradise.jpg',
-    description: 'Large banana-like leaves for bright rooms.',
-  },
-  {
-    id: 7,
-    name: 'Rubber Plant',
-    price: 39.99,
-    category: 'Tropical',
-    image: '/images/rubber-plant.jpg',
-    description: 'Deep green leaves with a burgundy new growth.',
-  },
-  {
-    id: 8,
-    name: 'Lavender',
-    price: 18.5,
-    category: 'Herb',
-    image: '/images/lavender.jpg',
-    description: 'Fragrant purple spikes loved by bees.',
-  },
-  {
-    id: 9,
-    name: 'Boston Fern',
-    price: 26.4,
-    category: 'Fern',
-    image: '/images/boston-fern.jpg',
-    description: 'Soft, feathery fronds that love humidity.',
-  },
-  {
-    id: 10,
-    name: 'Jade Plant',
-    price: 19.99,
-    category: 'Succulent',
-    image: '/images/jade-plant.jpg',
-    description: 'A resilient little tree of thick, glossy leaves.',
+    category: 'Flowering and Herbs',
+    plants: [
+      {
+        name: 'Peace Lily',
+        image: '/images/peace-lily.jpg',
+        cost: 34.0,
+      },
+      {
+        name: 'Orchid',
+        image: '/images/orchid.jpg',
+        cost: 48.75,
+      },
+      {
+        name: 'Hibiscus',
+        image: '/images/hibiscus.jpg',
+        cost: 32.2,
+      },
+      {
+        name: 'Gardenia',
+        image: '/images/gardenia.jpg',
+        cost: 41.6,
+      },
+      {
+        name: 'Lavender',
+        image: '/images/lavender.jpg',
+        cost: 18.5,
+      },
+      {
+        name: 'Rosemary',
+        image: '/images/rosemary.jpg',
+        cost: 9.99,
+      },
+    ],
   },
 ];
 
-const formatPrice = (price) => `$${price.toFixed(2)}`;
+const ProductList = ({ onHomeClick: onHomeClickProp }) => {
+  // The catalogue and the shopping cart are two views of the same screen.
+  const [showCart, setShowCart] = useState(false);
+  // Remembers which plants were already added so their button can be disabled.
+  const [addedToCart, setAddedToCart] = useState({});
 
-export default function ProductList() {
   const dispatch = useDispatch();
+  const cartItems = useSelector((state) => state.cart.items);
+
+  // The brand logo in the navigation bar takes the shopper home.
+  const handleParadiseNurseyClick = () => {
+    setShowCart(false);
+    if (onHomeClickProp) {
+      onHomeClickProp();
+    }
+  };
+
+  const handleHomeClick = () => {
+    handleParadiseNurseyClick();
+  };
+
+  const handlePlantsClick = () => {
+    setShowCart(false);
+  };
+
+  const handleCartClick = () => {
+    setShowCart(true);
+  };
+
+  const handleContinueShopping = () => {
+    setShowCart(false);
+  };
 
   const handleAddToCart = (product) => {
     dispatch(addItem(product));
+    setAddedToCart((prev) => ({ ...prev, [product.name]: true }));
+  };
+
+  // Total number of plants sitting in the cart.
+  const calculateTotalQuantity = () => {
+    return cartItems.reduce((total, item) => total + item.quantity, 0);
   };
 
   return (
-    <section className="page products-page">
-      <h1 className="page-title">Our Plants</h1>
-      <p className="page-subtitle">
-        Ten hand-picked varieties, each grown and packed in our own greenhouse.
-      </p>
+    <div className="product-list-container">
+      {/* The navigation bar sits outside the switch below, so it is visible
+          on both the product listing page and the shopping cart page. */}
+      <header className="navbar">
+        <div className="navbar-logo" onClick={handleHomeClick}>
+          <span aria-hidden="true">🌿</span> Paradise Nursery
+        </div>
 
-      <div className="product-grid">
-        {products.map((product) => (
-          <article className="product-card" key={product.id}>
-            <div className="product-image-wrap">
-              <img
-                src={product.image}
-                alt={product.name}
-                className="product-image"
-                width="400"
-                height="300"
-              />
-              <span className="product-category">{product.category}</span>
-            </div>
+        <nav className="navbar-links" aria-label="Main navigation">
+          <button type="button" className="navbar-link" onClick={handleHomeClick}>
+            Home
+          </button>
+          <button type="button" className="navbar-link" onClick={handlePlantsClick}>
+            Plants
+          </button>
+          <button type="button" className="navbar-link" onClick={handleCartClick}>
+            Cart
+            <span
+              className="cart_quantity_count"
+              id="cart_quantity_count"
+              aria-label={`${calculateTotalQuantity()} items in cart`}
+            >
+              {calculateTotalQuantity()}
+            </span>
+          </button>
+        </nav>
+      </header>
 
-            <div className="product-body">
-              <h2 className="product-name">{product.name}</h2>
-              <p className="product-description">{product.description}</p>
-              <p className="product-price">{formatPrice(product.price)}</p>
+      {!showCart ? (
+        <div className="product-catalog">
+          {plantsArray.map((category) => (
+            <section className="category-section" key={category.category}>
+              <h2 className="category-title">{category.category}</h2>
 
-              <button
-                type="button"
-                className="btn btn-primary add-to-cart"
-                onClick={() => handleAddToCart(product)}
-                aria-label={`Add ${product.name} to cart`}
-              >
-                Add to Cart
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
+              <div className="product-list">
+                {category.plants.map((plant) => (
+                  <article className="product-item" key={plant.name}>
+                    <img
+                      src={plant.image}
+                      alt={plant.name}
+                      className="product-image"
+                    />
+                    <h3 className="product-name">{plant.name}</h3>
+                    <p className="product-cost">${plant.cost}</p>
+                    <button
+                      type="button"
+                      className="add-to-cart-button"
+                      disabled={addedToCart[plant.name]}
+                      onClick={() => handleAddToCart(plant)}
+                    >
+                      {addedToCart[plant.name] ? 'Added to Cart' : 'Add to Cart'}
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <CartItem onContinueShopping={handleContinueShopping} />
+      )}
+    </div>
   );
-}
+};
+
+export default ProductList;
